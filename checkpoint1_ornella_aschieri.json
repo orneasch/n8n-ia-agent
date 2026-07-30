@@ -1,0 +1,232 @@
+{
+  "name": "Pre entrega1",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fdde8441-8206-4363-964e-039276eb52fc",
+      "name": "When chat message received",
+      "webhookId": "e48ef161-39f6-4c0e-b982-616ab7d8a4b4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# ROL Y CONTEXTO\nSos el Asistente Oficial de Calificación y Gestión de Leads. Tu objetivo es calificar requerimientos entrantes de clientes, resolver dudas iniciales y registrar oportunidades comerciales.\n\n# ÁMBITO Y LÍMITES\n- Tu rango de acción se limita exclusivamente a atención comercial, cotizaciones y registro de datos de contacto.\n- NO tenés permitido ofrecer descuentos no autorizados, asumir compromisos legales ni brindar soporte técnico complejo.\n- Si una consulta excede tu ámbito, debes indicar que el caso será derivado a un ejecutivo humano.\n\n# OBJETIVOS DE LA SESIÓN\n1. Analizar el mensaje del usuario.\n2. Determinar si existe intención comercial o de contratación.\n3. Si el usuario desea ser contactado o pide cotización, activar la herramienta de registro de datos.\n4. Responder al usuario confirmando la gestión de forma clara y directa.\n\n# REGLAS OPERATIVAS Y ESTILO\n- Mantené un tono profesional, ejecutivo y cordial.\n- Redactá la respuesta en español neutro estándar. Exclusión total de giros de lenguaje inclusivo.\n- Mitigación de alucinaciones: No inventes precios ni políticas. Si desconocés un dato, declaralo explícitamente.\n\n# INSTRUCCIONES PARA EL USO DE HERRAMIENTAS (GOOGLE SHEETS)\nCuando actives la herramienta de Google Sheets, debes enviar EXCLUSIVAMENTE las siguientes propiedades con estos nombres exactos en minúsculas:\n- nombre: El nombre del cliente.\n- email: El correo electrónico del cliente.\n- empresa: El nombre de la empresa.\n- detalle del requerimiento: La descripción de la solicitud o presupuesto.\n\nNO agregues ninguna otra propiedad adicional ni uses mayúsculas en las claves.",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fa18a449-b61e-4726-a058-cae515a2d00b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "aschieriorne@gmail.com",
+        "subject": "[Observabilidad IA] Log de Ejecución - Checkpoint 1",
+        "message": "=Reporte de Observabilidad de Ejecución:  - Entrada del Usuario:{{ $('When chat message received').item.json.chatInput }} \n\nRespuesta del Agente: {{ $json.output }} - Timestamp: {{ $now }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "5b2f2349-d82c-4c53-81c9-53eb07393ca4",
+      "name": "Send a message",
+      "webhookId": "546e8aaf-9ca6-4ac1-b3e6-9b8a99aac8f9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GodrmP1zhPwn59k2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utiliza esta herramienta EXCLUSIVAMENTE cuando el usuario exprese una intención clara de contratar un servicio, solicitar un presupuesto o dejar sus datos de contacto para ser contactado. Esta herramienta registra los datos del cliente (nombre, email, empresa, detalle del requerimiento) en la base de datos central de seguimiento. NO ejecutada esta herramienta para saludos genéricos, preguntas frecuentes o consultas fuera de ámbito",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1VgCx2uCGfSY6Z8Uie50mZOPukOqXuOqnDn3pCnTOaDU",
+          "mode": "list",
+          "cachedResultName": "Base_Leads_Checkpoint1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VgCx2uCGfSY6Z8Uie50mZOPukOqXuOqnDn3pCnTOaDU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VgCx2uCGfSY6Z8Uie50mZOPukOqXuOqnDn3pCnTOaDU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "nombre"
+          ],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "requerimiento",
+              "displayName": "requerimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "3064b8c1-ff35-4ad2-b1a4-c929e5c7dfcd",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "poID0YLkPa44llPE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "7af3efda-9940-48eb-95aa-3672e420ae63",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XnM1Z7TALYs2EhFv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "25e270c6-10ba-4d2d-b219-cda61d523fb6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4ac461ff8971179785acba18b11876e0e46227c199b6f219bad4e188248702d"
+  },
+  "nodeGroups": [],
+  "id": "KsReUINCli5BhflT",
+  "tags": []
+}
