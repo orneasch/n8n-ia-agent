@@ -1,0 +1,1184 @@
+{
+  "name": "checkpoint4_ornella_aschieri",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50fb03ee-7e17-4342-b949-957bd5348104",
+              "name": "email",
+              "value": "={{ $('Sanitización de datos').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "d9e66d1d-bc94-4a3b-a344-f4a13ebe1b04",
+              "name": "nombre",
+              "value": "={{ $('Sanitización de datos').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "82e4fb54-f8f7-4b28-b301-e233c6eeb333",
+              "name": "mensaje",
+              "value": "={{ $('Sanitización de datos').item.json.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "f0dee6c7-5108-4f04-9858-80abb979ea39",
+              "name": "asunto",
+              "value": "={{ $('Sanitización de datos').item.json.asunto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        -160
+      ],
+      "id": "99c3d04a-1faa-49a5-a8ef-5a1a4f41f9e6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=={{ $('Sanitización de datos').item.json.mensaje }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Has recibido una nueva consulta de soporte por correo electrónico.\n\nDATOS DEL REMITENTE:\n- Nombre: {{ $('Sanitización de datos').item.json.nombre }}\n- Email: {{ $('Sanitización de datos').item.json.email }}\n- Asunto: {{ $('Sanitización de datos').item.json.asunto }}\n\nMENSAJE DEL CLIENTE:\n\"{{ $('Sanitización de datos').item.json.mensaje }}\"\n\nINSTRUCCIONES:\n1. Analiza el requerimiento del cliente.\n2. Determina el tipo de acción necesaria y utiliza las herramientas correspondientes si requieres consultar la base de datos o derivar el caso.\n3. Redacta una respuesta profesional, empática y clara orientada a resolver la inquietud del cliente.\n4. Categoriza al lead segun lo que necesite en solo dos posibilidades: \"consulta\" o \"registro\"",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        912,
+        0
+      ],
+      "id": "04122016-847e-402a-abb2-67fe5fd1673d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        240
+      ],
+      "id": "3ad2a295-383e-4e73-9d61-f11afe10166f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XnM1Z7TALYs2EhFv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"nombre\": \"string\",\n  \"email\": \"string\",\n  \"empresa\": \"string\",\n    \"categoria\": \"string\",\n  \"mensaje\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        224
+      ],
+      "id": "33d60b00-3643-4c50-bf5d-8b4675ab7ec5",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "Agente para ordenar la información y que sea fácil ubicarla en el SET siguiente"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        912,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "7ae6a1c1-829f-4abd-9a19-98d4fe513847",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.categoria }}",
+                    "rightValue": "registro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "bf394005-aa4f-43c1-b5a3-8e129bd91de2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Registro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c76e7e7e-6fcb-45a4-8af5-782ced229d3d",
+                    "leftValue": "={{ $json.output.categoria }}",
+                    "rightValue": "consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Consulta"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        -16
+      ],
+      "id": "3683286f-04b1-4671-a2cf-f4aa764f5f3d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50fb03ee-7e17-4342-b949-957bd5348104",
+              "name": "email",
+              "value": "={{ $('Sanitización de datos').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "d9e66d1d-bc94-4a3b-a344-f4a13ebe1b04",
+              "name": "nombre",
+              "value": "={{ $('Sanitización de datos').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "82e4fb54-f8f7-4b28-b301-e233c6eeb333",
+              "name": "mensaje",
+              "value": "={{ $('AI Agent').item.json.output.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "f97dc89f-41d7-4480-a381-ed0c1f314e4c",
+              "name": "asunto",
+              "value": "={{ $('Sanitización de datos').item.json.asunto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        112
+      ],
+      "id": "94005097-a2ca-4f84-b75e-45bfff9e0b8a",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35ef4ab0-ff01-4e68-8cb3-40545018e4d5",
+              "name": "nombre",
+              "value": "={{ $('Sanitización de datos').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "a05a3f3d-78f3-4dad-8f88-501cdb24373a",
+              "name": "email",
+              "value": "={{ $('Sanitización de datos').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "5a0cd533-43a8-48df-822c-84ec042fcd2c",
+              "name": "mensaje",
+              "value": "={{ $('Sanitización de datos').item.json.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "3f94bd99-f23d-4a40-aa06-bccba984e2e9",
+              "name": "asunto",
+              "value": "={{ $('Sanitización de datos').item.json.asunto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        112
+      ],
+      "id": "7032a7d9-3fe3-4525-aebc-eedfc13096e0",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appJbDuks6fmgHDKP",
+          "mode": "list",
+          "cachedResultName": "Coder Avanzado",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblJXhZDsQSKV56c5",
+          "mode": "list",
+          "cachedResultName": "Memoria Largo Plazo",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP/tblJXhZDsQSKV56c5"
+        },
+        "filterByFormula": "={Session_ID} = '{{ $json.session_id }}'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        16
+      ],
+      "id": "46015173-27a1-4bca-9ec8-edfc028da19d",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Bf4aWNbUMRDS8L3y",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appJbDuks6fmgHDKP",
+          "mode": "list",
+          "cachedResultName": "Coder Avanzado",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblJXhZDsQSKV56c5",
+          "mode": "list",
+          "cachedResultName": "Memoria Largo Plazo",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP/tblJXhZDsQSKV56c5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Session_ID": "={{ $('Sanitización de datos').item.json.session_id }}",
+            "Estado del Caso": "nuevo",
+            "Datos Clave": "no registrado",
+            "Resumen Consolidado": "sin historial previo, usuario recién ingresado.",
+            "Fecha de Actualización": "={{ $('Sanitización de datos').item.json.fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de Actualización",
+              "displayName": "Fecha de Actualización",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen Consolidado",
+              "displayName": "Resumen Consolidado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado del Caso",
+              "displayName": "Estado del Caso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datos Clave",
+              "displayName": "Datos Clave",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        192
+      ],
+      "id": "82e8fc0e-4305-4845-9fc8-eafecfa34fff",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Bf4aWNbUMRDS8L3y",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7e5c8f68-2f1b-43ef-97fa-4050c17dbd91",
+              "leftValue": "=={{ ($('AI Agent').item.json.messageHistory ? $('AI Agent').item.json.messageHistory.length : 1) > 5 }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3008,
+        -32
+      ],
+      "id": "e88839f0-a3ab-4724-addc-40af2a65af99",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sintetiza la interacción del cliente para la memoria de la empresa en un máximo de 2 oraciones ejecutivas. Tenes prohibido incluir HTML o códigos técnicos. \nEXCLUSIVAMENTE INCLUÍ: \nMENSAJE DEL CLIENTE:\n={{ $('Sanitización de datos').item.json.mensaje }}\n\nRESPUESTA GENERAL DE IA:\n={{ $('AI Agent').item.json.output.mensaje || $('AI Agent').item.json.output }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3344,
+        -48
+      ],
+      "id": "dfc33bd8-30a8-4184-a52f-cc2fd0677ab5",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XnM1Z7TALYs2EhFv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appJbDuks6fmgHDKP",
+          "mode": "list",
+          "cachedResultName": "Coder Avanzado",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblJXhZDsQSKV56c5",
+          "mode": "list",
+          "cachedResultName": "Memoria Largo Plazo",
+          "cachedResultUrl": "https://airtable.com/appJbDuks6fmgHDKP/tblJXhZDsQSKV56c5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha de Actualización": "=={{ $now }}",
+            "Resumen Consolidado": "={{ $json.content.parts[0].text }}",
+            "Estado del Caso": "En seguimiento",
+            "Session_ID": "={{ $('Sanitización de datos').item.json.session_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de Actualización",
+              "displayName": "Fecha de Actualización",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen Consolidado",
+              "displayName": "Resumen Consolidado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado del Caso",
+              "displayName": "Estado del Caso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datos Clave",
+              "displayName": "Datos Clave",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        3696,
+        -48
+      ],
+      "id": "cee9e625-5cdc-41d1-adcd-5cf411ec12bc",
+      "name": "Create a record1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Bf4aWNbUMRDS8L3y",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "maxResults": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "407370ca-db48-4077-b31e-c7393a905375",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GodrmP1zhPwn59k2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2ba80c6-25b9-4930-911b-130809987bbe",
+              "name": "session_id",
+              "value": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "b732eb75-e560-49e2-8431-09ae86764982",
+              "name": "nombre",
+              "value": "={{ $('Gmail Trigger').item.json.From.split('<')[0].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "298a5879-bf9c-4fab-8aa1-97f4ba266be8",
+              "name": "email",
+              "value": "={{ $('Gmail Trigger').item.json.From.match(/<([^>]+)>/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "43f4477d-a27d-4f3b-b78a-8a4c515cfebb",
+              "name": "asunto",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "90f55c1c-b703-459d-94bb-17fd69ca976a",
+              "name": "mensaje",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            },
+            {
+              "id": "a21d3611-0400-4795-a83e-3ae057ab14fc",
+              "name": "fecha",
+              "value": "={{ new Date(parseInt($('Gmail Trigger').item.json.internalDate)).toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        96
+      ],
+      "id": "ea889c49-6a2e-494b-a8bc-ec92720dd61d",
+      "name": "Sanitización de datos"
+    },
+    {
+      "parameters": {
+        "content": "Al haber intercambiado el trigger de la entrega anterior tuve que usar el mail como session_id. Para que tenga sentido con esta nueva consigna. (De esta forma, cada vez que esa persona vuelva a enviar un mail, la memoria de Airtable va a reconocer que se trata del mismo cliente)",
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "91b2d4fa-9b48-41a3-9c0f-84232085bb57",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "15bb79d9-84aa-4564-b259-3302525ea0a0",
+              "leftValue": "=={{ $json.subject || '' }}",
+              "rightValue": "Auto-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "9beb9d42-4579-4158-9498-a6e260d6e0ae",
+              "leftValue": "=={{ $json.subject || '' }}",
+              "rightValue": "Out of office",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "af3a9953-1506-400e-a952-c1cb2b1df08b",
+              "leftValue": "=={{ $json.subject || '' }}",
+              "rightValue": "Undeliverable",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f55776e6-75da-4f67-a91f-6f9149754ffe",
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "=no-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        32
+      ],
+      "id": "950ea820-fd00-4d55-ad51-f50f55149726",
+      "name": "Anti bucle"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9824b594-c03e-461b-a0aa-ed0b373540aa",
+              "leftValue": "=={{ JSON.stringify($('Search records').item.json) }}",
+              "rightValue": "{}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        16
+      ],
+      "id": "230861a5-5e81-4125-a474-eee11c39cb35",
+      "name": "¿Usuario existe en Airtable?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UQSvFwwwtOxnaj9Y",
+          "mode": "list"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Sanitización de datos').item.json.email }}",
+            "nombre": "={{ $('Sanitización de datos').item.json.nombre }}",
+            "asunto": "={{ $('Sanitización de datos').item.json.asunto }}"
+          },
+          "matchingColumns": [
+            "email",
+            "nombre",
+            "asunto"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asunto",
+              "displayName": "asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2144,
+        -160
+      ],
+      "name": "Call Worker1_modulo4",
+      "id": "b5e8ed06-7577-4b00-81c1-1dd366f743d2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UQSvFwwwtOxnaj9Y",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UQSvFwwwtOxnaj9Y",
+          "cachedResultName": "Worker1_modulo4"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Sanitización de datos').item.json.email }}",
+            "nombre": "={{ $('Sanitización de datos').item.json.nombre }}",
+            "asunto": "={{ $('Sanitización de datos').item.json.asunto }}"
+          },
+          "matchingColumns": [
+            "email",
+            "nombre",
+            "asunto"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asunto",
+              "displayName": "asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1744,
+        112
+      ],
+      "name": "Call Worker1_modulo_4",
+      "id": "6e92c2eb-da49-4cc7-8325-2b5807955348"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "zslirmTgtSjYZATu",
+          "mode": "list"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asunto": "={{ $('Sanitización de datos').item.json.asunto }}",
+            "output_mensaje": "={{ $('AI Agent').item.json.output.mensaje }}",
+            "email": "={{ $('Sanitización de datos').item.json.email }}",
+            "nombre": "={{ $('Sanitización de datos').item.json.nombre }}"
+          },
+          "matchingColumns": [
+            "asunto",
+            "output_mensaje",
+            "email",
+            "nombre"
+          ],
+          "schema": [
+            {
+              "id": "asunto",
+              "displayName": "asunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "output_mensaje",
+              "displayName": "output_mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2416,
+        112
+      ],
+      "name": "Call Worker2_modulo4",
+      "id": "5f26debb-6156-4e44-8fd4-9e9c7e0d8e5b"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Call Worker1_modulo4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Call Worker1_modulo_4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Call Worker2_modulo4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "¿Usuario existe en Airtable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Anti bucle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitización de datos": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anti bucle": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Sanitización de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Usuario existe en Airtable?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Worker1_modulo4": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Worker1_modulo_4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Worker2_modulo4": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c46eada4-ab5b-46bd-b4de-abfe5e40eb85",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a4ac461ff8971179785acba18b11876e0e46227c199b6f219bad4e188248702d"
+  },
+  "nodeGroups": [],
+  "id": "04H6LAAoNlOioXbw",
+  "tags": []
+}
